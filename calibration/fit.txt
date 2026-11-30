@@ -9,28 +9,38 @@ btn_vs_co_3bp: no solves in calib/btn_vs_co_3bp, keeping the saved data (9 flops
 bb_vs_btn_3bp_chart: no solves in calib/bb_vs_btn_3bp_chart, keeping the saved data (12 flops)
 sb_vs_btn_3bp_chart: no solves in calib/sb_vs_btn_3bp_chart, keeping the saved data (12 flops)
 bb_vs_sb_3bp_chart: no solves in calib/bb_vs_sb_3bp_chart, keeping the saved data (12 flops)
-bb_vs_btn_3bp_chart_200bb: 25 flops, 51 + 51 classes
-bb_vs_btn_3bp_chart_40bb: 25 flops, 39 + 34 classes
-bb_vs_sb_3bp_chart_200bb: 25 flops, 58 + 85 classes
-bb_vs_sb_3bp_chart_40bb: 25 flops, 43 + 48 classes
-btn_vs_bb_srp_chart_200bb: 25 flops, 101 + 116 classes
-btn_vs_bb_srp_chart_40bb: 25 flops, 91 + 100 classes
-sb_vs_bb_srp_chart_200bb: 25 flops, 111 + 113 classes
+bb_vs_btn_3bp_chart_200bb: 25 flops, 52 + 51 classes
+bb_vs_btn_3bp_chart_40bb: 25 flops, 37 + 34 classes
+bb_vs_sb_3bp_chart_200bb: 25 flops, 59 + 88 classes
+bb_vs_sb_3bp_chart_40bb: 25 flops, 44 + 46 classes
+btn_vs_bb_srp_chart_200bb: 25 flops, 104 + 116 classes
+btn_vs_bb_srp_chart_40bb: 25 flops, 88 + 97 classes
+sb_vs_bb_srp_chart_200bb: 25 flops, 112 + 114 classes
 sb_vs_bb_srp_chart_40bb: 25 flops, 109 + 118 classes
-sb_vs_btn_3bp_chart_200bb: 25 flops, 42 + 49 classes
-sb_vs_btn_3bp_chart_40bb: 25 flops, 55 + 23 classes
+sb_vs_btn_3bp_chart_200bb: 25 flops, 48 + 53 classes
+sb_vs_btn_3bp_chart_40bb: 25 flops, 47 + 25 classes
 saved scripts/calibration/realization_data.json
 
-srp at 40bb: alpha 0.213, cubic 18.390, play weights [0.085, 0.113, 0.028, 0.146] (suited, pair, straights, kicker), R2 0.884
-  btn_vs_bb_srp_chart_40bb: in-position edge +0.0651 (SPR 6.8, preflop raiser in position; constants sum to 0.998)
-  sb_vs_bb_srp_chart_40bb: in-position edge +0.0393 (SPR 6.2, preflop raiser out of position; constants sum to 1.000)
-  position +0.0522, initiative +0.0129 (mean SPR 6.49)
+srp at 40bb: alpha 0.345, cubic 16.790, play weights [0.089, 0.115, 0.042, 0.125] (suited, pair, straights, kicker), R2 0.879
+  btn_vs_bb_srp_chart_40bb: in-position edge +0.0654 (SPR 6.8, preflop raiser in position; constants sum to 0.997)
+  sb_vs_bb_srp_chart_40bb: in-position edge +0.0361 (SPR 6.2, preflop raiser out of position; constants sum to 0.999)
+  btn_vs_bb_srp_chart_40bb_round1: in-position edge +0.0639 (SPR 6.8, preflop raiser in position; constants sum to 0.998)
+  sb_vs_bb_srp_chart_40bb_round1: in-position edge +0.0357 (SPR 6.2, preflop raiser out of position; constants sum to 0.998)
+  btn_vs_bb_srp_chart_40bb_round2: in-position edge +0.0660 (SPR 6.8, preflop raiser in position; constants sum to 0.998)
+  sb_vs_bb_srp_chart_40bb_round2: in-position edge +0.0391 (SPR 6.2, preflop raiser out of position; constants sum to 1.000)
+  position +0.0510, initiative +0.0141 (mean SPR 6.49)
 
-3bp at 40bb: alpha 0.680, cubic 11.564, play weights [0.037, 0.063, 0.022, 0.033] (suited, pair, straights, kicker), R2 0.944
-  bb_vs_btn_3bp_chart_40bb: in-position edge -0.0090 (SPR 1.5, preflop raiser out of position; constants sum to 0.991)
-  bb_vs_sb_3bp_chart_40bb: in-position edge +0.0677 (SPR 1.7, preflop raiser in position; constants sum to 0.994)
-  sb_vs_btn_3bp_chart_40bb: in-position edge -0.0311 (SPR 1.4, preflop raiser out of position; constants sum to 0.991)
-  position +0.0238, initiative +0.0439 (mean SPR 1.54)
+3bp at 40bb: alpha 0.476, cubic 10.856, play weights [0.055, 0.125, 0.033, 0.13] (suited, pair, straights, kicker), R2 0.932
+  bb_vs_btn_3bp_chart_40bb: in-position edge -0.0376 (SPR 1.5, preflop raiser out of position; constants sum to 0.991)
+  bb_vs_sb_3bp_chart_40bb: in-position edge +0.0638 (SPR 1.7, preflop raiser in position; constants sum to 0.993)
+  sb_vs_btn_3bp_chart_40bb: in-position edge -0.0592 (SPR 1.4, preflop raiser out of position; constants sum to 0.995)
+  bb_vs_btn_3bp_chart_40bb_round1: in-position edge -0.0398 (SPR 1.5, preflop raiser out of position; constants sum to 0.996)
+  bb_vs_sb_3bp_chart_40bb_round1: in-position edge +0.0604 (SPR 1.7, preflop raiser in position; constants sum to 0.995)
+  sb_vs_btn_3bp_chart_40bb_round1: in-position edge -0.0392 (SPR 1.4, preflop raiser out of position; constants sum to 0.994)
+  bb_vs_btn_3bp_chart_40bb_round2: in-position edge -0.0223 (SPR 1.5, preflop raiser out of position; constants sum to 0.991)
+  bb_vs_sb_3bp_chart_40bb_round2: in-position edge +0.0751 (SPR 1.7, preflop raiser in position; constants sum to 0.994)
+  sb_vs_btn_3bp_chart_40bb_round2: in-position edge -0.0492 (SPR 1.4, preflop raiser out of position; constants sum to 0.991)
+  position +0.0126, initiative +0.0538 (mean SPR 1.54)
 
 srp at 100bb: alpha 0.373, cubic 15.465, play weights [0.057, 0.168, 0.034, 0.04] (suited, pair, straights, kicker), R2 0.843
   btn_vs_bb_srp: in-position edge +0.0554 (SPR 17.7, preflop raiser in position; constants sum to 0.999)
@@ -49,30 +59,40 @@ srp at 100bb: alpha 0.373, cubic 15.465, play weights [0.057, 0.168, 0.034, 0.04
   bb_vs_sb_3bp_chart: in-position edge +0.0991 (SPR 5.1, preflop raiser in position; constants sum to 0.994)
   position +0.0580, initiative +0.0414 (mean SPR 4.66)
 
-srp at 200bb: alpha 0.231, cubic 17.788, play weights [0.084, 0.13, 0.031, 0.128] (suited, pair, straights, kicker), R2 0.892
-  btn_vs_bb_srp_chart_200bb: in-position edge +0.0614 (SPR 35.9, preflop raiser in position; constants sum to 0.998)
-  sb_vs_bb_srp_chart_200bb: in-position edge +0.0392 (SPR 32.8, preflop raiser out of position; constants sum to 0.999)
-  position +0.0503, initiative +0.0111 (mean SPR 34.37)
+srp at 200bb: alpha 0.182, cubic 17.509, play weights [0.093, 0.136, 0.033, 0.154] (suited, pair, straights, kicker), R2 0.888
+  btn_vs_bb_srp_chart_200bb: in-position edge +0.0582 (SPR 35.9, preflop raiser in position; constants sum to 0.999)
+  sb_vs_bb_srp_chart_200bb: in-position edge +0.0395 (SPR 32.8, preflop raiser out of position; constants sum to 1.000)
+  btn_vs_bb_srp_chart_200bb_round1: in-position edge +0.0612 (SPR 35.9, preflop raiser in position; constants sum to 0.999)
+  sb_vs_bb_srp_chart_200bb_round1: in-position edge +0.0365 (SPR 32.8, preflop raiser out of position; constants sum to 0.998)
+  btn_vs_bb_srp_chart_200bb_round2: in-position edge +0.0619 (SPR 35.9, preflop raiser in position; constants sum to 0.998)
+  sb_vs_bb_srp_chart_200bb_round2: in-position edge +0.0384 (SPR 32.8, preflop raiser out of position; constants sum to 0.999)
+  position +0.0493, initiative +0.0111 (mean SPR 34.37)
 
-3bp at 200bb: alpha 0.363, cubic 15.634, play weights [0.081, 0.181, 0.065, 0.091] (suited, pair, straights, kicker), R2 0.848
-  bb_vs_btn_3bp_chart_200bb: in-position edge +0.0393 (SPR 9.3, preflop raiser out of position; constants sum to 0.998)
-  bb_vs_sb_3bp_chart_200bb: in-position edge +0.0685 (SPR 10.6, preflop raiser in position; constants sum to 0.998)
-  sb_vs_btn_3bp_chart_200bb: in-position edge +0.0417 (SPR 9.0, preflop raiser out of position; constants sum to 0.995)
-  position +0.0545, initiative +0.0140 (mean SPR 9.64)
+3bp at 200bb: alpha 0.126, cubic 16.599, play weights [0.084, 0.192, 0.05, 0.129] (suited, pair, straights, kicker), R2 0.842
+  bb_vs_btn_3bp_chart_200bb: in-position edge +0.0402 (SPR 9.3, preflop raiser out of position; constants sum to 0.997)
+  bb_vs_sb_3bp_chart_200bb: in-position edge +0.0767 (SPR 10.6, preflop raiser in position; constants sum to 0.998)
+  sb_vs_btn_3bp_chart_200bb: in-position edge +0.0366 (SPR 9.0, preflop raiser out of position; constants sum to 0.995)
+  bb_vs_btn_3bp_chart_200bb_round1: in-position edge +0.0144 (SPR 9.3, preflop raiser out of position; constants sum to 0.997)
+  bb_vs_sb_3bp_chart_200bb_round1: in-position edge +0.0929 (SPR 10.6, preflop raiser in position; constants sum to 0.997)
+  sb_vs_btn_3bp_chart_200bb_round1: in-position edge +0.0201 (SPR 9.0, preflop raiser out of position; constants sum to 0.997)
+  bb_vs_btn_3bp_chart_200bb_round2: in-position edge +0.0363 (SPR 9.3, preflop raiser out of position; constants sum to 0.998)
+  bb_vs_sb_3bp_chart_200bb_round2: in-position edge +0.0714 (SPR 10.6, preflop raiser in position; constants sum to 0.998)
+  sb_vs_btn_3bp_chart_200bb_round2: in-position edge +0.0383 (SPR 9.0, preflop raiser out of position; constants sum to 0.995)
+  position +0.0557, initiative +0.0247 (mean SPR 9.64)
 
 For solver/src/preflop/model.rs:
 
 const ANCHORS: &[Anchor] = &[
-    // 3bp at 40bb, R2 0.94
-    Anchor { spr: 1.54, kind: Kind::ThreeBet, params: Params { alpha: 0.680, cubic: 11.564, position: 0.0238, initiative: 0.0439, play: [0.037, 0.063, 0.022, 0.033] } },
+    // 3bp at 40bb, R2 0.93
+    Anchor { spr: 1.54, kind: Kind::ThreeBet, params: Params { alpha: 0.476, cubic: 10.856, position: 0.0126, initiative: 0.0538, play: [0.055, 0.125, 0.033, 0.130] } },
     // 3bp at 100bb, R2 0.88
     Anchor { spr: 4.66, kind: Kind::ThreeBet, params: Params { alpha: 0.419, cubic: 20.316, position: 0.0580, initiative: 0.0414, play: [0.043, 0.124, 0.051, -0.030] } },
     // srp at 40bb, R2 0.88
-    Anchor { spr: 6.49, kind: Kind::SingleRaised, params: Params { alpha: 0.213, cubic: 18.390, position: 0.0522, initiative: 0.0129, play: [0.085, 0.113, 0.028, 0.146] } },
-    // 3bp at 200bb, R2 0.85
-    Anchor { spr: 9.64, kind: Kind::ThreeBet, params: Params { alpha: 0.363, cubic: 15.634, position: 0.0545, initiative: 0.0140, play: [0.081, 0.181, 0.065, 0.091] } },
+    Anchor { spr: 6.49, kind: Kind::SingleRaised, params: Params { alpha: 0.345, cubic: 16.790, position: 0.0510, initiative: 0.0141, play: [0.089, 0.115, 0.042, 0.125] } },
+    // 3bp at 200bb, R2 0.84
+    Anchor { spr: 9.64, kind: Kind::ThreeBet, params: Params { alpha: 0.126, cubic: 16.599, position: 0.0557, initiative: 0.0247, play: [0.084, 0.192, 0.050, 0.129] } },
     // srp at 100bb, R2 0.84
     Anchor { spr: 16.75, kind: Kind::SingleRaised, params: Params { alpha: 0.373, cubic: 15.465, position: 0.0520, initiative: 0.0063, play: [0.057, 0.168, 0.034, 0.040] } },
     // srp at 200bb, R2 0.89
-    Anchor { spr: 34.37, kind: Kind::SingleRaised, params: Params { alpha: 0.231, cubic: 17.788, position: 0.0503, initiative: 0.0111, play: [0.084, 0.130, 0.031, 0.128] } },
+    Anchor { spr: 34.37, kind: Kind::SingleRaised, params: Params { alpha: 0.182, cubic: 17.509, position: 0.0493, initiative: 0.0111, play: [0.093, 0.136, 0.033, 0.154] } },
 ];
