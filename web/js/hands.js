@@ -52,9 +52,13 @@ export function positions(hand) {
   out.byName[btn.name] = { pos: "BTN", chart: 3 };
   if (sb) out.byName[sb.name] = { pos: "SB", chart: 4 };
   out.byName[bb.name] = { pos: "BB", chart: 5 };
-  const extra = hand.posts.find((x) => ["bb", "both", "straddle", "sb"].includes(x.kind) && x.name !== bb.name && x.name !== sb?.name);
-  if (extra) out.problem = extra.kind === "straddle" ? "A straddle: the charts have none." : "Someone posted an extra blind.";
-  else if (hand.posts.some((x) => x.kind === "ante")) out.problem = "Antes: the charts have none.";
+  // A straddle from the 6-max UTG seat is in the straddle charts; any other extra blind isn't.
+  const extra = hand.posts.filter((x) => ["bb", "both", "straddle", "sb"].includes(x.kind) && x.name !== bb.name && x.name !== sb?.name);
+  const straddle = extra.length === 1 && extra[0].kind === "straddle" ? extra[0] : null;
+  if (straddle && out.byName[straddle.name]?.chart === 0) out.straddle = straddle.amount;
+  else if (straddle) out.problem = "A straddle from a seat the charts never straddle from: they have the UTG of a 6-handed table straddle.";
+  else if (extra.length) out.problem = extra.some((x) => x.kind === "straddle") ? "More than one straddle or extra blind." : "Someone posted an extra blind.";
+  out.antes = r2(hand.posts.filter((x) => x.kind === "ante").reduce((t, x) => t + x.amount, 0));
   return out;
 }
 
@@ -111,12 +115,16 @@ export function chooseChart(hand, charts, { raked } = {}) {
   const others = hand.players.filter((p) => p.active && p.name !== hand.hero).map((p) => p.stack);
   const eff = Math.max(1, Math.min(me?.stack || 100, Math.max(0, ...others) || 100));
   raked ??= hand.rake > 0 || hand.pot === 0;
+  const blinds = hand.posts ? positions(hand) : {};
   let best = null;
   for (const c of charts) {
     const cfg = c.pack.config;
     const depth = Math.abs(Math.log(eff / cfg.stack_bb));
     const rakeMiss = (cfg.rake?.rate > 0) === raked ? 0 : 0.35;
-    const score = depth + rakeMiss;
+    // A straddle changes every range, antes less so: a chart that gets either wrong comes last.
+    const straddleMiss = !blinds.straddle === !(cfg.straddle_bb > 0) ? 0 : 3;
+    const anteMiss = !blinds.antes === !(pf.deadMoney(cfg) > 0) ? 0 : 1.5;
+    const score = depth + rakeMiss + straddleMiss + anteMiss;
     if (!best || score < best.score) best = { score, chart: c };
   }
   return best.chart;
@@ -191,6 +199,13 @@ export function gradePreflop(hand, pack) {
   if (!me) return { ...out, reason: "You weren't dealt in." };
   const first = pf.firstSeat(pack);
   if (me.chart < first) return { ...out, reason: me.chart < 0 ? "You were in an early full-ring seat: the charts are for 6-max." : `The chart starts at the ${pf.SEATS[first]}.` };
+  const cfg = pack.config;
+  if (pos.straddle && !(cfg.straddle_bb > 0)) return { ...out, reason: "A straddle, and this chart has none: pick a straddle chart." };
+  if (!pos.straddle && cfg.straddle_bb > 0) return { ...out, reason: "This chart has a straddle and the hand has none." };
+  if (pos.antes && !(pf.deadMoney(cfg) > 0)) return { ...out, reason: "Antes, and this chart has none: pick an ante chart." };
+  if (!pos.antes && pf.deadMoney(cfg) > 0) return { ...out, reason: "This chart has antes and the hand has none." };
+  if (pos.straddle && Math.abs(Math.log(pos.straddle / cfg.straddle_bb)) > SIZE_NOTE) out.notes.push(`The straddle was ${num(pos.straddle)}bb; graded with the chart's ${num(cfg.straddle_bb)}bb.`);
+  if (pos.antes && Math.abs(Math.log(pos.antes / pf.deadMoney(cfg))) > SIZE_NOTE) out.notes.push(`The antes came to ${num(pos.antes)}bb; graded with the chart's ${num(pf.deadMoney(cfg))}bb.`);
   const c = pf.CLASS_INDEX.get(handClass(hand.cards));
   const seatName = new Map();
   for (const [name, p] of Object.entries(pos.byName)) if (p.chart >= first) seatName.set(p.chart, name);
@@ -199,11 +214,12 @@ export function gradePreflop(hand, pack) {
   const acts = hand.actions.map((a, i) => ({ ...a, i })).filter((a) => a.street === 0);
   const history = [];
   const steps = [];
-  const invested = [0, 0, 0, 0, 0.5, 1];
+  const invested = pf.posted(cfg);
+  const dead = pf.deadMoney(cfg);
   let level = 0;
   let callers = 0;
   let limpers = 0;
-  let bet = 1;
+  let bet = Math.max(1, invested[0]);
   let id = 0;
   let k = 0;
   for (let guard = 0; guard < 64; guard++) {
@@ -236,7 +252,7 @@ export function gradePreflop(hand, pack) {
       }
       if (name === hand.hero) {
         const toCall = bet - invested[s];
-        const pot = invested.reduce((x, y) => x + y, 0);
+        const pot = invested.reduce((x, y) => x + y, 0) + dead;
         const cat = pf.spotCat(level, callers, limpers);
         const base = {
           i: a.i, street: 0, history: history.slice(), seat: s, cat, spot: pf.spotName(steps, s), cls: pf.CLASSES[c],

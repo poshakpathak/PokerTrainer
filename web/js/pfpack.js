@@ -85,6 +85,28 @@ export function rangeString(reach) {
   return parts.join(",");
 }
 
+/** What each seat has posted before the cards: the blinds, and a straddle from UTG. */
+export function posted(config = {}) {
+  const out = [0, 0, 0, 0, 0.5, 1];
+  if (config.straddle_bb > 0) out[0] = config.straddle_bb;
+  return out;
+}
+
+/** The antes: dead money in the pot that counts toward no one's bet. */
+export function deadMoney(config = {}) {
+  const i = SEATS.indexOf(String(config.start_seat || "UTG").toUpperCase());
+  const dealt = 6 - (i < 0 ? 0 : i);
+  return (config.ante_bb || 0) * dealt + (config.bb_ante_bb || 0);
+}
+
+/** The ante a seat posts (its share of the dead money). */
+export function anteOf(config = {}, seat) {
+  return (config.ante_bb || 0) + (seat === 5 ? config.bb_ante_bb || 0 : 0);
+}
+
+/** The pot at a point of a walk: everyone's bets plus the antes. */
+export const potOf = (at) => at.invested.reduce((a, b) => a + b, 0) + (at.dead || 0);
+
 export function firstSeat(pack) {
   const i = SEATS.indexOf(String(pack.config.start_seat || "UTG").toUpperCase());
   return i < 0 ? 0 : i;
@@ -92,17 +114,19 @@ export function firstSeat(pack) {
 
 /**
  * The state after following `history` (action indexes) from the root:
- * {id, node, reach[6], invested[6], folded: Set, line: [{seat, label, kind, to, id, step}], level, bet}.
+ * {id, node, reach[6], invested[6], dead, folded: Set, line: [{seat, label, kind, to, id, step}], level, bet}.
+ * `invested` is what each seat has bet (blinds and straddle included), `dead` the antes.
  * Returns null if the line isn't in the pack.
  */
 export function walk(pack, history) {
   const reach = Array.from({ length: 6 }, () => new Float32Array(169).fill(1));
-  const invested = [0, 0, 0, 0, 0.5, 1];
+  const invested = posted(pack.config);
+  const dead = deadMoney(pack.config);
   const folded = new Set();
   for (let s = 0; s < firstSeat(pack); s++) folded.add(s);
   let id = 0;
   let level = 0;
-  let bet = 1;
+  let bet = Math.max(1, invested[0]);
   const line = [];
   for (const step of history) {
     const node = pack.nodes[id];
@@ -119,7 +143,7 @@ export function walk(pack, history) {
     }
     id = node.c[step];
   }
-  return { id, node: pack.nodes[id], reach, invested, folded, line, level, bet };
+  return { id, node: pack.nodes[id], reach, invested, dead, folded, line, level, bet };
 }
 
 /** Follows (seat, kind) steps, folding every seat in between: the action indexes, or null. */
@@ -217,5 +241,7 @@ export function spotCat(level, callers, limpers) {
 export function configSummary(cfg) {
   const rake = cfg.rake?.rate ? `${+(cfg.rake.rate * 100).toFixed(2)}% rake${cfg.rake.cap_bb ? ` capped at ${cfg.rake.cap_bb}bb` : ""}` : "no rake";
   const start = cfg.start_seat && cfg.start_seat.toUpperCase() !== "UTG" ? `, folded to the ${cfg.start_seat.toUpperCase()}` : "";
-  return `${cfg.stack_bb}bb, ${cfg.open_bb}bb opens, SB ${cfg.sb_limp ? "limps or raises" : "raises or folds"}, ${rake}${start}`;
+  const straddle = cfg.straddle_bb > 0 ? `, ${cfg.straddle_bb}bb straddle` : "";
+  const antes = [cfg.ante_bb > 0 ? `${cfg.ante_bb}bb ante each` : "", cfg.bb_ante_bb > 0 ? `${cfg.bb_ante_bb}bb big blind ante` : ""].filter(Boolean).join(", ");
+  return `${cfg.stack_bb}bb${straddle}${antes ? `, ${antes}` : ""}, ${cfg.open_bb}bb opens, SB ${cfg.sb_limp ? "limps or raises" : "raises or folds"}, ${rake}${start}`;
 }

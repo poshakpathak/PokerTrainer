@@ -416,10 +416,10 @@ export function newHand({ pack, packId = null, seat, combo, opponent = null, str
     steps: [],
     decisions: [],
     board: "",
-    pot: start.invested.reduce((a, b) => a + b, 0),
+    pot: pf.potOf(start),
     invested: start.invested.slice(),
     folded: new Set(start.folded),
-    put: start.invested[seat],
+    put: start.invested[seat] + pf.anteOf(pack.config, seat),
     acted: false,
     over: false,
     result: null,
@@ -481,8 +481,8 @@ async function stepPreflop(hand, env) {
   if (!at || !node || node.cut) return finish(hand, { ...VOID, why: "rare" });
   hand.invested = at.invested.slice();
   hand.folded = new Set(at.folded);
-  hand.pot = at.invested.reduce((a, b) => a + b, 0);
-  hand.put = at.invested[seat];
+  hand.pot = pf.potOf(at);
+  hand.put = at.invested[seat] + pf.anteOf(pack.config, seat);
   if (node.t === "fold") {
     // Everyone else folded: you can only still be in as the winner.
     return finish(hand, { how: "walk", won: true, net: hand.pot - hand.put });
@@ -523,7 +523,7 @@ function autoFold(hand, d, f) {
   hand.history.push(f);
   hand.steps.push({ type: "pre", street: "preflop", seat: hand.seat, kind: "fold", to: 0, level: at.level, limpers: info.limpers, who: "auto" });
   hand.fastFolded = true;
-  finish(hand, { how: "fold", won: false, net: -at.invested[hand.seat] });
+  finish(hand, { how: "fold", won: false, net: -hand.put });
 }
 
 function actPreflop(hand, d, choice, env) {
@@ -544,7 +544,7 @@ function actPreflop(hand, d, choice, env) {
     type: "pre", street: "preflop", seat: hand.seat, kind, to, level: at.level, limpers: info.limpers, who: "you",
     grade: d.grade, chose: step === choice ? null : { kind: node.a[choice][0], to: node.a[choice][1], level: at.level, limpers: info.limpers },
   });
-  if (kind === "fold") finish(hand, { how: "fold", won: false, net: -at.invested[hand.seat], forced: step !== choice });
+  if (kind === "fold") finish(hand, { how: "fold", won: false, net: -hand.put, forced: step !== choice });
   return step;
 }
 

@@ -1260,7 +1260,7 @@ export function preflopFacts({ pack, history, combo, chosen = null }) {
   const cls = handClass(combo);
   const c = pf.CLASS_INDEX.get(cls);
   const reach = st.reach[seat];
-  const pot = sum(st.invested);
+  const pot = pf.potOf(st);
   const toCall = Math.max(0, st.bet - st.invested[seat]);
   const raises = st.line.filter((s) => s.kind === "raise" || s.kind === "allin");
   const last = raises.at(-1) || null;

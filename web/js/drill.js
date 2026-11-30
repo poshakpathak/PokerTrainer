@@ -914,9 +914,9 @@ function preflopSpots(pack) {
   visit(0, {
     history: [], steps: [],
     reach: Array.from({ length: 6 }, () => new Float32Array(169).fill(1)),
-    invested: [0, 0, 0, 0, 0.5, 1],
+    invested: pf.posted(pack.config),
     folded: pf.SEATS.map((_, s) => s < first),
-    level: 0, bet: 1, callers: 0, limpers: 0, prob: 1,
+    level: 0, bet: Math.max(1, pf.posted(pack.config)[0]), callers: 0, limpers: 0, prob: 1,
   });
   return spots;
 }
@@ -995,7 +995,7 @@ function preflopQuestion(packId, pack, spot, combo, review) {
     leak: { cat: spot.cat, seat },
     actions: node.a.map((a, i) => ({ text: pfActionText(spot, i), color: pf.actionColor(node.a, i) })),
     freq, ev, evNote: "EV is in bb compared with folding now: what's already in the pot is gone either way.",
-    pot: spot.invested.reduce((a, b) => a + b, 0),
+    pot: spot.invested.reduce((a, b) => a + b, 0) + pf.deadMoney(pack.config),
     toCall,
     key: { id: `preflop|${packId}|${spot.history.join(",")}|${combo}`, src: "preflop", pack: packId, history: spot.history, combo },
   };

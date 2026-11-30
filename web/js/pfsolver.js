@@ -5,8 +5,8 @@
 
 import { renderGrid, cellHint } from "./grid.js";
 import {
-  SEATS, CLASS_INDEX, COMBOS, walk, classFreqs, classEvs, actionFrequencies, actionColor, rangeCombos, rangeString, lineText,
-  configSummary, lineTo, chartChecks,
+  SEATS, CLASS_INDEX, COMBOS, walk, potOf, classFreqs, classEvs, actionFrequencies, actionColor, rangeCombos, rangeString, lineText,
+  configSummary, lineTo, chartChecks, deadMoney,
 } from "./pfpack.js";
 import { wireRakePreset } from "./rake.js";
 import { loadCharts, loadStakes } from "./handdata.js";
@@ -158,7 +158,10 @@ async function renderChecks(root) {
   const el = root.querySelector("#pf-check");
   const pack = state.pack;
   state.reference ??= fetch("data/preflop/reference.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [ref, twin] = await Promise.all([state.reference, unrakedTwin(pack)]);
+  // A straddle or antes change every range: those charts are compared with the same game
+  // without them, not with published numbers for games that have neither.
+  const blinds = pack.config.straddle_bb > 0 ? "straddle" : deadMoney(pack.config) > 0 ? "antes" : null;
+  const [ref, twin] = await Promise.all([blinds ? null : state.reference, blinds ? plainTwin(pack) : unrakedTwin(pack)]);
   if (state.pack !== pack) return;
   const checks = chartChecks(pack);
   const free = twin ? new Map(chartChecks(twin.pack).map((c) => [c.id, c])) : null;
@@ -178,9 +181,9 @@ async function renderChecks(root) {
     }
     const split = c.call > 0.0005 ? `call ${pct(c.call, 0)}, raise ${pct(c.raise, 0)}` : `raise ${pct(c.raise, 0)}`;
     const f = free?.get(c.id);
-    const noRake = f ? `<td title="With rake: ${signedPts(c.play - f.play)}">${pct(f.play)}<small>${signedPts(c.play - f.play)}</small></td>` : free ? "<td>–</td>" : "";
+    const noRake = f ? `<td title="${blinds ? `With the ${blinds}` : "With rake"}: ${signedPts(c.play - f.play)}">${pct(f.play)}<small>${signedPts(c.play - f.play)}</small></td>` : free ? "<td>–</td>" : "";
     return `<tr data-h="${esc(JSON.stringify(c.history))}" tabindex="0"><td>${esc(c.name)}<small>${split}</small></td>
-      <td>${pct(c.play)}</td>${noRake}<td>${published}</td></tr>`;
+      <td>${pct(c.play)}</td>${noRake}${blinds ? "" : `<td>${published}</td>`}</tr>`;
   }).join("");
   const cfg = pack.config;
   const caveats = [
@@ -189,7 +192,17 @@ async function renderChecks(root) {
     cfg.stack_bb !== (ref?.stack_bb ?? 100) && `The published numbers are for ${ref?.stack_bb ?? 100}bb stacks; this chart is ${cfg.stack_bb}bb.`,
   ].filter(Boolean);
   const sources = Object.values(ref?.sources || {}).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`).join("");
-  el.innerHTML = `<h3>Compared with published charts</h3>
+  if (blinds) {
+    el.innerHTML = `<h3>Compared without the ${blinds}</h3>
+    <p class="hint">How often each seat plays on (calls or raises) where most of the money changes hands${free ? `,
+    next to the same game without the ${blinds} (${esc(twin.name)}) with how much the ${blinds} change${blinds === "straddle" ? "s" : ""} it` : ""}.
+    ${blinds === "straddle" ? "UTG is the straddler: it closes the action like a big blind, and every open is into a bigger pot." : "Antes make the pot bigger before anyone acts, so stealing it pays more."}
+    Click a spot to open it.</p>
+    <table class="combos pf-checks">
+      <thead><tr><th>Spot</th><th>Plays</th>${free ? `<th title="${esc(twin.name)}">No ${blinds}</th>` : ""}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  } else el.innerHTML = `<h3>Compared with published charts</h3>
     <p class="hint">How often each seat plays on (calls or raises) where most of the money changes hands,
     next to published numbers for raked 100bb games${free ? `, and in the same chart without rake (${esc(twin.name)}) with how much the rake changes it` : ""}.
     Click a spot to open it.</p>
@@ -220,6 +233,19 @@ async function unrakedTwin(pack) {
   return charts.find((c) => {
     const { rake: r, ...other } = c.pack.config;
     return !(r?.rate > 0) && JSON.stringify(other, Object.keys(other).sort()) === key;
+  }) || null;
+}
+
+/** The bundled chart with the same settings as `pack` but no straddle and no antes. */
+async function plainTwin(pack) {
+  const plain = ({ straddle_bb, ante_bb, bb_ante_bb, open_bb, sb_open_bb, ...rest }) => rest;
+  const key = JSON.stringify(plain(pack.config), Object.keys(plain(pack.config)).sort());
+  const charts = await loadCharts();
+  return charts.find((c) => {
+    const cfg = c.pack.config;
+    if (cfg.straddle_bb > 0 || deadMoney(cfg) > 0 || (cfg.rake?.rate || 0) !== (pack.config.rake?.rate || 0)) return false;
+    const other = plain(cfg);
+    return JSON.stringify(other, Object.keys(other).sort()) === key;
   }) || null;
 }
 
@@ -321,7 +347,7 @@ function renderPath(root) {
   };
 }
 
-const pot = () => state.at.invested.reduce((a, b) => a + b, 0);
+const pot = () => potOf(state.at);
 
 function renderDecision(root) {
   const { node, reach, bet, invested } = state.at;
@@ -523,6 +549,9 @@ const FIELDS = [
   ["fourbet_ip", "4-bet in position (× 3-bet)", 0.1],
   ["fourbet_oop", "4-bet out of position (× 3-bet)", 0.1],
   ["fivebet", "5-bet (× 4-bet)", 0.1],
+  ["straddle_bb", "UTG straddle (bb, 0 for none)", 0.5],
+  ["ante_bb", "Ante from each player (bb)", 0.05],
+  ["bb_ante_bb", "Big blind ante (bb)", 0.25],
 ];
 
 function formHtml() {
@@ -548,6 +577,9 @@ function formHtml() {
     <label>Postflop <select id="pf-postflop">
       <option value="calibrated">Calibrated to postflop solves</option><option value="equity">Raw equity (no position or playability)</option></select></label>
     <label>First to act <select id="pf-start">${SEATS.slice(0, 5).map((s) => `<option>${s}</option>`).join("")}</select></label>
+    ${num(FIELDS[10])}
+    <div class="row2">${num(FIELDS[11])}${num(FIELDS[12])}</div>
+    <p class="hint">A straddle is posted by UTG, who then acts last before the flop; open sizes stay in bb, so raise them (5 or 6bb over a 2bb straddle). Antes are dead money in the pot. Stacks are counted after the antes.</p>
     <div class="row2">
       <label>Max iterations <input id="pf-iters" type="number" step="100" min="10" value="1000"></label>
       <label>Target (mbb/hand) <input id="pf-target" type="number" step="0.05" min="0" value="0.25"></label>
@@ -558,7 +590,7 @@ function formHtml() {
 
 function fillForm(root, cfg) {
   const $ = (id) => root.querySelector(id);
-  for (const [key] of FIELDS) $(`#pf-${key}`).value = cfg[key];
+  for (const [key] of FIELDS) $(`#pf-${key}`).value = cfg[key] ?? 0;
   $("#pf-limp").checked = !!cfg.sb_limp;
   $("#pf-allin_from").value = String(cfg.allin_from);
   $("#pf-cold").checked = !!cfg.cold_call_3bet;

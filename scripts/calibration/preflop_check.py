@@ -55,7 +55,10 @@ class State:
         self.pack = pack
         self.id = 0
         self.reach = [[1.0] * 169 for _ in range(6)]
-        self.invested = [0, 0, 0, 0, 0.5, 1.0]
+        # The blinds and any UTG straddle. Antes are dead money: they're in the flop node's pot
+        # but not in what a seat has put in, and stacks are counted after them.
+        straddle = pack["config"].get("straddle_bb") or 0
+        self.invested = [straddle, 0, 0, 0, 0.5, 1.0]
         self.folded = {s for s in range(first_seat(pack))}
         self.level = 0
         self.history = []

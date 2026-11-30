@@ -59,6 +59,16 @@ pub struct Config {
     /// The first seat to act ("UTG" to "SB"); the seats before it have folded. "SB" solves
     /// blind against blind.
     pub start_seat: String,
+    /// A straddle posted by UTG before the cards, in bb (0 for none, usually 2). The HJ acts
+    /// first, and UTG last with the option to raise, like the big blind. Open sizes are still
+    /// in bb, so a straddled game wants bigger ones (e.g. 5 or 6bb).
+    pub straddle_bb: f64,
+    /// An ante every player dealt in posts, in bb (0 for none). Antes are dead money: they go
+    /// in the pot but don't count toward calling a bet. Stacks are counted after the antes.
+    pub ante_bb: f64,
+    /// A big blind ante: dead money the big blind alone posts for the table, in bb (0 for
+    /// none, usually 1).
+    pub bb_ante_bb: f64,
 }
 
 impl Default for Config {
@@ -82,6 +92,9 @@ impl Default for Config {
             rake: Rake::default(),
             postflop: "calibrated".into(),
             start_seat: "UTG".into(),
+            straddle_bb: 0.0,
+            ante_bb: 0.0,
+            bb_ante_bb: 0.0,
         }
     }
 }
@@ -109,7 +122,31 @@ impl Config {
         check((0.0..=0.2).contains(&self.rake.rate) && self.rake.cap_bb >= 0.0, "Rake must be 0 to 20% with a cap of 0 or more.")?;
         check(self.postflop == "calibrated" || self.postflop == "equity", "postflop must be \"calibrated\" or \"equity\".")?;
         check(self.first_seat().is_some(), "start_seat must be UTG, HJ, CO, BTN or SB.")?;
+        check(
+            self.straddle_bb == 0.0 || (self.straddle_bb.is_finite() && self.straddle_bb >= 2.0 && self.straddle_bb < self.stack_bb),
+            "A straddle must be 0 (none) or at least 2bb and less than the stack.",
+        )?;
+        check(self.straddle_bb == 0.0 || self.first_seat() == Some(0), "A straddle needs every seat dealt in (start_seat UTG).")?;
+        check(self.ante_bb.is_finite() && (0.0..=5.0).contains(&self.ante_bb), "The ante must be 0 to 5bb.")?;
+        check(self.bb_ante_bb.is_finite() && (0.0..=10.0).contains(&self.bb_ante_bb), "The big blind ante must be 0 to 10bb.")?;
         Ok(())
+    }
+
+    /// What each seat has posted before the cards: the blinds and the straddle.
+    pub fn posted(&self) -> [f64; 6] {
+        let mut out = [0.0; 6];
+        out[SB] = 0.5;
+        out[BB] = 1.0;
+        if self.straddle_bb > 0.0 {
+            out[0] = self.straddle_bb;
+        }
+        out
+    }
+
+    /// The antes in the pot: dead money that counts toward no one's bet.
+    pub fn dead_money(&self) -> f64 {
+        let dealt = 6 - self.first_seat().unwrap_or(0);
+        self.ante_bb * dealt as f64 + self.bb_ante_bb
     }
 
     /// The index of `start_seat`.
@@ -157,6 +194,8 @@ pub struct Node {
     pub folded: u8,
     pub level: u8,
     pub aggressor: Option<usize>,
+    /// The antes, in the pot on top of what everyone invested.
+    pub dead: f64,
     /// Decisions: offset of this node's strategy in the solver's arrays (actions * 169 floats).
     pub slot: usize,
     /// Showdowns: index into `Tree::showdowns`.
@@ -165,7 +204,7 @@ pub struct Node {
 
 impl Node {
     pub fn pot(&self) -> f64 {
-        self.invested.iter().sum()
+        self.invested.iter().sum::<f64>() + self.dead
     }
 
     pub fn is_folded(&self, seat: usize) -> bool {
@@ -212,6 +251,7 @@ struct State {
     aggressor: Option<usize>,
     callers: u8,
     limped: bool,
+    dead: f64,
 }
 
 impl State {
@@ -220,7 +260,7 @@ impl State {
     }
 
     fn pot(&self) -> f64 {
-        self.invested.iter().sum()
+        self.invested.iter().sum::<f64>() + self.dead
     }
 
     fn next_actor(&self, after: usize) -> Option<usize> {
@@ -377,6 +417,7 @@ impl Builder<'_> {
             folded: st.folded_mask(),
             level: st.level,
             aggressor: st.aggressor,
+            dead: st.dead,
             slot: 0,
             showdown: 0,
         };
@@ -415,24 +456,26 @@ impl Tree {
     pub fn build(config: &Config) -> Result<Tree, String> {
         config.validate()?;
         let mut b = Builder { cfg: config, nodes: Vec::new(), showdowns: Vec::new(), slots: 0 };
-        let mut invested = [0.0; 6];
-        invested[SB] = 0.5;
-        invested[BB] = 1.0;
+        let invested = config.posted();
         let first = config.first_seat().unwrap_or(0);
+        let straddle = config.straddle_bb > 0.0;
+        let bet = if straddle { config.straddle_bb } else { 1.0 };
         let st = State {
             invested,
             folded: std::array::from_fn(|s| s < first),
             allin: [false; 6],
             pending: std::array::from_fn(|s| s >= first),
             voluntary: [false; 6],
-            bet: 1.0,
-            last_raise: 1.0,
+            bet,
+            last_raise: bet,
             level: 0,
             aggressor: None,
             callers: 0,
             limped: false,
+            dead: config.dead_money(),
         };
-        b.build(st, (first + 5) % 6, u32::MAX);
+        // The first to act is the seat after the last blind: the HJ after a straddle.
+        b.build(st, if straddle { 0 } else { (first + 5) % 6 }, u32::MAX);
         Ok(Tree { config: config.clone(), nodes: b.nodes, showdowns: b.showdowns, slots: b.slots })
     }
 
@@ -523,6 +566,63 @@ mod tests {
         assert!(tree.showdowns.iter().all(|s| s.players.len() <= 3));
         assert_eq!(tree.history(fourbet), vec![0, 0, 0, 1, 0, 2, 2]);
         assert_eq!(tree.walk(&[0, 0, 0, 1, 0, 2, 2]).unwrap(), fourbet);
+    }
+
+    #[test]
+    fn straddle() {
+        let cfg = Config { straddle_bb: 2.0, open_bb: 6.0, sb_open_bb: 7.0, ..Config::default() };
+        let tree = Tree::build(&cfg).unwrap();
+        let root = &tree.nodes[0];
+        assert_eq!(root.seat, 1, "the HJ is first to act after a straddle");
+        assert_eq!(root.invested, [2.0, 0.0, 0.0, 0.0, 0.5, 1.0]);
+        let acts: Vec<ActKind> = root.actions.iter().map(|a| a.kind).collect();
+        assert_eq!(acts, vec![ActKind::Fold, ActKind::Raise], "no limping in");
+        assert_eq!(root.actions[1].to, 6.0);
+        // Folded round, the straddle wins the blinds.
+        let walk = line(&tree, &["fold", "fold", "fold", "fold", "fold"]);
+        assert_eq!(tree.nodes[walk].kind, Kind::Fold);
+        assert_eq!(tree.nodes[walk].seat, 0);
+        // When the SB completes, the straddle has the option, like the big blind.
+        let limps = Tree::build(&Config { sb_limp: true, ..cfg.clone() }).unwrap();
+        let option = line(&limps, &["fold", "fold", "fold", "call", "fold"]);
+        assert_eq!(limps.nodes[option].seat, 0);
+        let acts: Vec<ActKind> = limps.nodes[option].actions.iter().map(|a| a.kind).collect();
+        assert_eq!(acts, vec![ActKind::Check, ActKind::Raise]);
+        // A raise must be at least a full straddle more: a tiny open becomes 4bb.
+        let small = Tree::build(&Config { straddle_bb: 2.0, open_bb: 2.5, ..Config::default() }).unwrap();
+        assert_eq!(small.nodes[0].actions[1].to, 4.0);
+        // BTN opens to 6, the straddle calls: a heads-up flop with the blinds' money in.
+        let srp = line(&tree, &["fold", "fold", "raise", "fold", "fold", "call"]);
+        let sd = &tree.showdowns[tree.nodes[srp].showdown];
+        assert_eq!(sd.players, vec![0, 3]);
+        assert!((sd.pot - 13.5).abs() < 1e-9, "{}", sd.pot);
+        assert!(Tree::build(&Config { straddle_bb: 2.0, start_seat: "CO".into(), ..Config::default() }).is_err());
+        assert!(Tree::build(&Config { straddle_bb: 1.5, ..Config::default() }).is_err());
+    }
+
+    #[test]
+    fn antes_are_dead_money() {
+        let cfg = Config { ante_bb: 0.2, ..Config::default() };
+        assert!((cfg.dead_money() - 1.2).abs() < 1e-9);
+        let tree = Tree::build(&cfg).unwrap();
+        assert!((tree.nodes[0].pot() - 2.7).abs() < 1e-9);
+        // BTN opens, BB calls: 5.5bb from the bets and 1.2 in antes.
+        let srp = line(&tree, &["fold", "fold", "fold", "raise", "fold", "call"]);
+        let sd = &tree.showdowns[tree.nodes[srp].showdown];
+        assert!((sd.pot - 6.7).abs() < 1e-9, "{}", sd.pot);
+        assert!((sd.spr - 97.5 / 6.7).abs() < 1e-9);
+        // Antes don't change what it costs to call.
+        let bb = line(&tree, &["fold", "fold", "fold", "raise", "fold"]);
+        assert_eq!(tree.nodes[bb].actions.iter().find(|a| a.kind == ActKind::Call).unwrap().to, 2.5);
+        // A big blind ante works the same way, and a walk wins it.
+        let bba = Config { bb_ante_bb: 1.0, ..Config::default() };
+        assert!((bba.dead_money() - 1.0).abs() < 1e-9);
+        let tree = Tree::build(&bba).unwrap();
+        let walk = line(&tree, &["fold", "fold", "fold", "fold", "fold"]);
+        assert!((tree.nodes[walk].pot() - 2.5).abs() < 1e-9);
+        // Blind against blind, only two antes go in.
+        let bvb = Config { ante_bb: 0.5, start_seat: "SB".into(), ..Config::default() };
+        assert!((bvb.dead_money() - 1.0).abs() < 1e-9);
     }
 
     #[test]

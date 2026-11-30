@@ -123,13 +123,31 @@ def describe(pack, st):
     return ", ".join(parts), aggressor, raises
 
 
+def blinds_text(cfg):
+    """", with a 2bb straddle and a 1bb big blind ante" for a chart with either, else ""."""
+    parts = []
+    if cfg.get("straddle_bb"):
+        parts.append(f"a {cfg['straddle_bb']:g}bb UTG straddle")
+    if cfg.get("ante_bb"):
+        parts.append(f"a {cfg['ante_bb']:g}bb ante from every seat")
+    if cfg.get("bb_ante_bb"):
+        parts.append(f"a {cfg['bb_ante_bb']:g}bb big blind ante")
+    return ", with " + " and ".join(parts) if parts else ""
+
+
 def make(pack, chart_name, min_share, suffix=None):
     """The chart's heads-up spots with at least min_share of its flops, most common first, and
     the share of hands that see a flop. suffix is added to every id; by default it's the depth
     (_150bb) for any chart that isn't 100bb deep."""
     depth = pack["config"]["stack_bb"]
+    cfg = pack["config"]
     if suffix is None:
         suffix = "" if depth == 100 else f"_{depth:g}bb"
+        if cfg.get("straddle_bb"):
+            suffix += "_straddle"
+        if cfg.get("ante_bb") or cfg.get("bb_ante_bb"):
+            suffix += "_ante"
+    extras = blinds_text(cfg)
     flops = walk(pack)
     total = sum(p for p, _ in flops)
     spots = []
@@ -154,7 +172,7 @@ def make(pack, chart_name, min_share, suffix=None):
         spots.append({
             "id": sid,
             "name": f"{SEATS[aggressor]} vs {SEATS[caller]}, {POT_TEXT[pot_type]}",
-            "description": f"{line}. {pack['config']['stack_bb']:g}bb deep, {rake_text}. Ranges from the {chart_name} preflop chart.",
+            "description": f"{line}. {pack['config']['stack_bb']:g}bb deep, {rake_text}{extras}. Ranges from the {chart_name} preflop chart.",
             "oop": SEATS[oop],
             "ip": SEATS[ip],
             "aggressor": SEATS[aggressor],
