@@ -1,0 +1,33 @@
+spot                           side   SPR  solved   model     gap
+btn_vs_bb_srp_chart            oop   17.7   0.335   0.338  +0.003
+btn_vs_bb_srp_chart            ip    17.7   0.665   0.663  -0.002
+bb_vs_btn_3bp_chart            oop    4.4   0.565   0.561  -0.004
+bb_vs_btn_3bp_chart            ip     4.4   0.432   0.439  +0.007
+sb_vs_btn_3bp_chart            oop    4.3   0.565   0.580  +0.015
+sb_vs_btn_3bp_chart            ip     4.3   0.432   0.419  -0.013
+bb_vs_sb_3bp_chart             oop    5.1   0.376   0.392  +0.016
+bb_vs_sb_3bp_chart             ip     5.1   0.617   0.608  -0.010
+sb_vs_bb_srp_chart             oop   16.2   0.572   0.574  +0.002
+sb_vs_bb_srp_chart             ip    16.2   0.426   0.427  +0.001
+bb_vs_btn_3bp_chart_200bb      oop    9.3   0.534   0.552  +0.019
+bb_vs_btn_3bp_chart_200bb      ip     9.3   0.465   0.448  -0.017
+bb_vs_btn_3bp_chart_40bb       oop    1.5   0.572   0.587  +0.015
+bb_vs_btn_3bp_chart_40bb       ip     1.5   0.426   0.419  -0.007
+bb_vs_sb_3bp_chart_200bb       oop   10.6   0.418   0.400  -0.018
+bb_vs_sb_3bp_chart_200bb       ip    10.6   0.581   0.601  +0.019
+bb_vs_sb_3bp_chart_40bb        oop    1.7   0.399   0.395  -0.004
+bb_vs_sb_3bp_chart_40bb        ip     1.7   0.599   0.608  +0.009
+btn_vs_bb_srp_chart_200bb      oop   35.9   0.373   0.375  +0.002
+btn_vs_bb_srp_chart_200bb      ip    35.9   0.627   0.627  -0.000
+btn_vs_bb_srp_chart_40bb       oop    6.8   0.372   0.372  -0.000
+btn_vs_bb_srp_chart_40bb       ip     6.8   0.629   0.631  +0.002
+sb_vs_bb_srp_chart_200bb       oop   32.8   0.555   0.556  +0.001
+sb_vs_bb_srp_chart_200bb       ip    32.8   0.446   0.446  -0.001
+sb_vs_bb_srp_chart_40bb        oop    6.2   0.538   0.545  +0.007
+sb_vs_bb_srp_chart_40bb        ip     6.2   0.464   0.457  -0.007
+sb_vs_btn_3bp_chart_200bb      oop    9.0   0.547   0.568  +0.022  <-- outside
+sb_vs_btn_3bp_chart_200bb      ip     9.0   0.451   0.434  -0.016
+sb_vs_btn_3bp_chart_40bb       oop    1.4   0.625   0.603  -0.022  <-- outside
+sb_vs_btn_3bp_chart_40bb       ip     1.4   0.371   0.401  +0.030  <-- outside
+
+gate failed: some sides are more than 2% of the pot from the model
