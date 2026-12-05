@@ -1,6 +1,6 @@
 {
   "about": "What .github/workflows/library.yml solves when this file changes. See scripts/plan_shards.py.",
-  "run": "Deep stacks, round 26: the other 76 deep spots (the rest are on the fork) toward all flops on 7 machines",
+  "run": "Deep stacks, round 26: the other 76 deep spots (the rest are on the fork) toward all flops on 8 machines",
   "spots": [
     "bb_vs_btn_4bp_150bb",
     "bb_vs_btn_4bp_200bb",
@@ -80,6 +80,6 @@
     "utg_vs_sb_4bp_260bb"
   ],
   "max_flops": 1755,
-  "jobs": 7,
+  "jobs": 8,
   "hours": 5
 }
