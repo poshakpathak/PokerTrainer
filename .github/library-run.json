@@ -1,8 +1,8 @@
 {
   "about": "What .github/workflows/library.yml solves when this file changes. See scripts/plan_shards.py.",
-  "run": "Deep stacks: co_vs_btn_srp_150bb back from AWS, one machine, tenth run",
+  "run": "Deep stacks: btn_vs_sb_srp_260bb back from AWS, one machine, tenth run",
   "spots": [
-    "co_vs_btn_srp_150bb"
+    "btn_vs_sb_srp_260bb"
   ],
   "max_flops": 1755,
   "jobs": 1,
