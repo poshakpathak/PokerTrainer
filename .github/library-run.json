@@ -1,12 +1,23 @@
 {
   "about": "What .github/workflows/library.yml solves when this file changes. See scripts/plan_shards.py.",
-  "run": "SB vs BB single-raised at 150, 200 and 260bb, one machine each, sixth run",
+  "run": "Short and mid stacks: the last unfinished spots toward all flops on 1 machine, sixth run",
   "spots": [
-    "sb_vs_bb_srp_150bb",
-    "sb_vs_bb_srp_200bb",
-    "sb_vs_bb_srp_260bb"
+    "btn_vs_sb_srp_80bb",
+    "co_vs_sb_srp_60bb",
+    "hj_vs_co_srp_80bb",
+    "hj_vs_sb_srp_60bb",
+    "utg_vs_btn_srp_80bb",
+    "utg_vs_sb_srp_40bb",
+    "bb_vs_hj_3bp_80bb",
+    "co_vs_bb_srp_60bb",
+    "utg_vs_co_srp_80bb",
+    "sb_vs_bb_srp_80bb",
+    "utg_vs_hj_srp_80bb",
+    "sb_vs_bb_srp_60bb",
+    "co_vs_btn_srp_60bb",
+    "co_vs_btn_srp_80bb"
   ],
   "max_flops": 1755,
-  "jobs": 3,
+  "jobs": 1,
   "hours": 5
 }
