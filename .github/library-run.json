@@ -1,10 +1,14 @@
 {
   "about": "What .github/workflows/library.yml solves when this file changes. See scripts/plan_shards.py.",
-  "run": "100bb single-raised, round 28: the 1 slowest spots, one machine each, toward all flops",
+  "run": "Deep stacks, round 28: the 5 slowest spots, one machine each, toward all flops",
   "spots": [
-    "sb_vs_bb_srp"
+    "sb_vs_utg_3bp_200bb",
+    "utg_vs_co_srp_200bb",
+    "hj_vs_co_srp_260bb",
+    "hj_vs_co_srp_200bb",
+    "utg_vs_btn_srp_200bb"
   ],
   "max_flops": 1755,
-  "jobs": 1,
+  "jobs": 5,
   "hours": 5
 }
